@@ -1,0 +1,24 @@
+{
+  "name": "itkan-hours",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lab hours tracking for ITKAN Robotics. Adapted from Team 254's Cheesy Hours.",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "create-mentor": "node scripts/create-mentor.mjs",
+    "seed-dev": "node scripts/seed-dev.mjs"
+  },
+  "dependencies": {
+    "@libsql/client": "0.18.0",
+    "bcryptjs": "3.0.3",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}
