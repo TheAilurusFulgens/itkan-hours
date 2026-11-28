@@ -1,6 +1,7 @@
 import { addMentorAction, removeMentorAction, resetMentorPasswordAction } from "@/app/actions/mentor";
 import ActionForm from "@/components/ActionForm";
 import Nav from "@/components/Nav";
+import PhoneInput from "@/components/PhoneInput";
 import { MIN_PASSWORD_LENGTH, requireMentor } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { formatPhone } from "@/lib/phone";
@@ -37,7 +38,7 @@ export default async function MentorsPage() {
               </div>
               <div className="field">
                 <label htmlFor="m-phone">Phone number</label>
-                <input id="m-phone" name="phone" type="tel" placeholder="(312) 555-0123" required />
+                <PhoneInput id="m-phone" name="phone" autoComplete="off" required />
               </div>
               <div className="field">
                 <label htmlFor="m-password">Starting password</label>

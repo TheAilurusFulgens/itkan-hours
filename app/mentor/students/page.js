@@ -2,6 +2,7 @@ import Link from "next/link";
 import { addStudentAction, setStudentActiveAction, updateStudentAction } from "@/app/actions/mentor";
 import ActionForm from "@/components/ActionForm";
 import Nav from "@/components/Nav";
+import PhoneInput from "@/components/PhoneInput";
 import { requireMentor } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { formatPhone } from "@/lib/phone";
@@ -23,7 +24,7 @@ function StudentFields({ student }) {
       </div>
       <div className="field">
         <label htmlFor={`phone-${key}`}>Student's phone</label>
-        <input id={`phone-${key}`} name="phone" type="tel" defaultValue={student ? formatPhone(student.phone) : ""} placeholder="(312) 555-0123" required />
+        <PhoneInput id={`phone-${key}`} name="phone" defaultValue={student?.phone ?? ""} autoComplete="off" required />
       </div>
       <div className="field">
         <label htmlFor={`code-${key}`}>

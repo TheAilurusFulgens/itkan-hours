@@ -14,7 +14,7 @@ import bcrypt from "bcryptjs";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 const { closeDb, execute, queryOne } = await import("../lib/db.js");
-const { normalizePhone } = await import("../lib/phone.js");
+const { formatPhone, normalizePhone } = await import("../lib/phone.js");
 
 // When answers are piped in (not typed), read them all up front, one per line.
 const piped = stdin.isTTY ? null : (await new Response(stdin).text()).split(/\r?\n/);
@@ -54,11 +54,11 @@ if (existing) {
     `UPDATE mentors SET first_name = ?, last_name = ?, password_hash = ?, active = 1, failed_logins = 0, locked_until = NULL WHERE id = ?`,
     [first, last, hash, existing.id]
   );
-  console.log(`Updated ${first} ${last} (${phone}).`);
+  console.log(`Updated ${first} ${last}, ${formatPhone(phone)}.`);
 } else {
   await execute(`INSERT INTO mentors (first_name, last_name, phone, password_hash, created_at) VALUES (?, ?, ?, ?, ?)`, [
     first, last, phone, hash, Date.now(),
   ]);
-  console.log(`Created mentor ${first} ${last} (${phone}). Log in at /login.`);
+  console.log(`Created mentor ${first} ${last}, ${formatPhone(phone)}. Log in at /login.`);
 }
 await closeDb();

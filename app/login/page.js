@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { loginAction } from "@/app/actions/auth";
 import ActionForm from "@/components/ActionForm";
 import Nav from "@/components/Nav";
+import PhoneInput from "@/components/PhoneInput";
 import { getMentor } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +21,7 @@ export default async function LoginPage({ searchParams }) {
           <ActionForm action={loginAction}>
             <div className="field">
               <label htmlFor="phone">Phone number</label>
-              <input id="phone" name="phone" type="tel" autoComplete="tel" placeholder="(312) 555-0123" required />
+              <PhoneInput id="phone" name="phone" required />
             </div>
             <div className="field">
               <label htmlFor="password">Password</label>
