@@ -5,3 +5,7 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # Netlify fails the build if a setting's value also appears in the code. These settings
+  # aren't secrets (their example values are in the docs on purpose), so skip them.
+  # DATABASE_URL, CRON_SECRET and the TELNYX_* keys are still checked.
+  SECRETS_SCAN_OMIT_KEYS = "TEAM_TIME_ZONE,SEASON_START,AUTO_SIGNOUT_PENALTY_HOURS,SMS_DEV_MODE,NODE_VERSION"
