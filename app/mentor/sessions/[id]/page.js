@@ -13,8 +13,9 @@ export const metadata = { title: "Edit session · ITKAN Hours" };
 
 export default async function EditSessionPage({ params }) {
   await requireMentor();
-  const sessionId = Number.parseInt((await params).id, 10);
-  const s = Number.isFinite(sessionId)
+  const rawId = (await params).id;
+  const sessionId = /^\d{1,9}$/.test(rawId) ? Number(rawId) : null;
+  const s = sessionId
     ? await queryOne(
         `SELECT ls.*, st.first_name, st.last_name FROM lab_sessions ls JOIN students st ON st.id = ls.student_id WHERE ls.id = ?`,
         [sessionId]

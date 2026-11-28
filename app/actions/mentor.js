@@ -16,7 +16,11 @@ import { lastFour, normalizePhone } from "@/lib/phone";
 import { fromLocalInput } from "@/lib/time";
 
 const text = (formData, key) => String(formData.get(key) ?? "").trim();
-const id = (formData, key = "id") => Number.parseInt(formData.get(key), 10);
+// Row ids from forms. Anything that isn't a positive whole number becomes 0, which matches no row.
+const id = (formData, key = "id") => {
+  const value = String(formData.get(key) ?? "");
+  return /^\d{1,9}$/.test(value) ? Number(value) : 0;
+};
 
 function refreshAll() {
   revalidatePath("/", "layout");
@@ -109,7 +113,7 @@ export async function setStudentActiveAction(_prev, formData) {
     const taken = await codeTakenMessage(student.code, studentId);
     if (taken) return { error: `${taken} Change this student's code first.` };
   } else {
-    await execute(`UPDATE lab_sessions SET time_out = MAX(?, time_in), signed_out_by = 'Removed from roster', signout_method = 'manual'
+    await execute(`UPDATE lab_sessions SET time_out = GREATEST(?, time_in), signed_out_by = 'Removed from roster', signout_method = 'manual'
                     WHERE student_id = ? AND time_out IS NULL`, [Date.now(), studentId]);
   }
   await execute(`UPDATE students SET active = ? WHERE id = ?`, [active ? 1 : 0, studentId]);

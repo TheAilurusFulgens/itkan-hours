@@ -12,8 +12,9 @@ export const dynamic = "force-dynamic";
 const METHOD_LABEL = { sms: "Text", web: "Web", manual: "Entered by", auto: "Automatic" };
 
 export default async function StudentPage({ params }) {
-  const studentId = Number.parseInt((await params).id, 10);
-  const student = Number.isFinite(studentId) ? await queryOne(`SELECT * FROM students WHERE id = ?`, [studentId]) : null;
+  const rawId = (await params).id;
+  const studentId = /^\d{1,9}$/.test(rawId) ? Number(rawId) : null;
+  const student = studentId ? await queryOne(`SELECT * FROM students WHERE id = ?`, [studentId]) : null;
   if (!student) notFound();
 
   const [mentor, totals, weeks, sessions, open, board] = await Promise.all([

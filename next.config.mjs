@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // libSQL ships a native module; let Node load it directly instead of bundling it.
-  serverExternalPackages: ["@libsql/client", "libsql"],
+  // Let Node load the Postgres driver directly instead of bundling it.
+  serverExternalPackages: ["pg"],
 };
 
 export default nextConfig;

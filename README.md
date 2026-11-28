@@ -21,10 +21,12 @@ sign-in, sign-out and leaderboard parts of Team 254's
 
 ## Run it on your computer
 
-You need [Node.js](https://nodejs.org) 22.12 or newer.
+You need [Node.js](https://nodejs.org) 22.12 or newer and PostgreSQL. On a Mac, install
+Postgres with `brew install postgresql@16 && brew services start postgresql@16`.
 
 ```bash
 npm install
+createdb itkan_hours            # an empty local database
 cp .env.example .env.local      # then set SMS_DEV_MODE=true for local testing
 npm run seed-dev                # optional: demo students, sessions and a demo mentor
 npm run dev
@@ -34,7 +36,8 @@ Open http://localhost:3000. The demo mentor's login is at the top of
 `scripts/seed-dev.mjs`. To start with an empty database instead, skip `seed-dev` and run
 `npm run create-mentor` to make your own account.
 
-The local database is the file `itkan-hours.db`. Delete it to start over.
+The app creates its tables on first use. To start over:
+`dropdb itkan_hours && createdb itkan_hours`.
 
 **Testing texts locally:** with `SMS_DEV_MODE=true`, you can fake an incoming text from a
 mentor. Replies are printed in the terminal instead of being sent.
@@ -46,8 +49,8 @@ curl -X POST localhost:3000/api/sms -H 'Content-Type: application/json' \
 
 ## Put it online
 
-See **[DEPLOY.md](DEPLOY.md)** for step-by-step instructions for hosting (Vercel), the
-database (Turso) and the team phone number (Telnyx).
+See **[DEPLOY.md](DEPLOY.md)** for step-by-step instructions for the website (Netlify), the
+database (PostgreSQL on Railway) and the team phone number (Telnyx).
 
 ## Where things are
 
@@ -58,8 +61,8 @@ database (Turso) and the team phone number (Telnyx).
 | `app/mentor/…` | Mentor dashboard, students, mentors, session editing, CSV export |
 | `app/actions/` | Server actions (everything a form submits) |
 | `app/api/sms/` | Telnyx webhook |
-| `app/api/cron/auto-signout/` | Nightly auto sign-out |
-| `lib/db.js` | Database tables |
+| `app/api/cron/auto-signout/`, `netlify/functions/auto-signout.mjs` | Nightly auto sign-out, and the Netlify schedule that triggers it |
+| `lib/db.js` | Database tables and the PostgreSQL connection |
 | `lib/labSessions.js` | Signing in and out |
 | `lib/hours.js` | Leaderboard and hour totals |
 | `lib/smsCommands.js`, `lib/telnyx.js` | Text commands, and Telnyx sending and verification |

@@ -1,4 +1,4 @@
-// Runs nightly (see vercel.json) and closes sessions nobody signed out.
+// Runs nightly (see netlify/functions/auto-signout.mjs) and closes sessions nobody signed out.
 // Protected by CRON_SECRET so random visitors can't trigger it.
 
 import { config } from "@/lib/config";

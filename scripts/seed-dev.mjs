@@ -9,11 +9,12 @@ import { existsSync } from "node:fs";
 import bcrypt from "bcryptjs";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
-if (!String(process.env.DATABASE_URL || "file:").startsWith("file:")) {
-  console.error("Refusing to seed: DATABASE_URL is not a local file.");
+const dbHost = new URL(process.env.DATABASE_URL || "postgres://localhost/itkan_hours").hostname;
+if (!["localhost", "127.0.0.1", "::1", ""].includes(dbHost)) {
+  console.error(`Refusing to seed: DATABASE_URL points at ${dbHost}, not this computer.`);
   process.exit(1);
 }
-const { execute, queryOne } = await import("../lib/db.js");
+const { closeDb, execute, queryOne } = await import("../lib/db.js");
 
 const DEMO_MENTOR = { first: "Demo", last: "Mentor", phone: "+15550100001", password: "itkan-demo-123" };
 const STUDENTS = [
@@ -23,11 +24,12 @@ const STUDENTS = [
 ];
 
 if (await queryOne(`SELECT id FROM students LIMIT 1`)) {
-  console.log("Database already has students; not seeding again. Delete itkan-hours.db to start over.");
+  console.log("Database already has students; not seeding again. To start over: dropdb itkan_hours && createdb itkan_hours");
+  await closeDb();
   process.exit(0);
 }
 
-await execute(`INSERT OR IGNORE INTO mentors (first_name, last_name, phone, password_hash, created_at) VALUES (?, ?, ?, ?, ?)`, [
+await execute(`INSERT INTO mentors (first_name, last_name, phone, password_hash, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (phone) DO NOTHING`, [
   DEMO_MENTOR.first, DEMO_MENTOR.last, DEMO_MENTOR.phone, await bcrypt.hash(DEMO_MENTOR.password, 10), Date.now(),
 ]);
 
@@ -38,15 +40,15 @@ let seed = 7;
 const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
 for (const [i, [first, last, phone]] of STUDENTS.entries()) {
-  const { lastInsertRowid: id } = await execute(
-    `INSERT INTO students (first_name, last_name, phone, code, created_at) VALUES (?, ?, ?, ?, ?)`,
+  const { id } = await queryOne(
+    `INSERT INTO students (first_name, last_name, phone, code, created_at) VALUES (?, ?, ?, ?, ?) RETURNING id`,
     [first, last, phone, phone.slice(-4), now - 60 * DAY]
   );
   // Past sessions on most days over the last 6 weeks; keener students come more often.
   for (let d = 42; d >= 1; d--) {
     if (random() > 0.75 - i * 0.05) continue;
     const start = now - d * DAY - 4 * HOUR + Math.floor(random() * HOUR);
-    const length = (2 + random() * 3.5) * HOUR;
+    const length = Math.round((2 + random() * 3.5) * HOUR);
     await execute(
       `INSERT INTO lab_sessions (student_id, time_in, time_out, signed_out_by, signout_method) VALUES (?, ?, ?, ?, ?)`,
       [id, start, start + length, "Demo Mentor", random() > 0.4 ? "sms" : "web"]
@@ -71,3 +73,4 @@ await execute(
 );
 
 console.log(`Seeded ${STUDENTS.length} students and a demo mentor (see the top of scripts/seed-dev.mjs for the login).`);
+await closeDb();

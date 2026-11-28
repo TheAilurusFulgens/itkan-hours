@@ -9,5 +9,5 @@ out/
 .env.local
 .env*.local
 .DS_Store
-.vercel
+.netlify
 telnyx_backup.txt

@@ -3,8 +3,9 @@
 //
 //   npm run create-mentor
 //
-// Reads DATABASE_URL / DATABASE_AUTH_TOKEN from .env.local, so it works for the
-// local database and (with the Turso values filled in) for production.
+// Uses DATABASE_URL from .env.local (your local database). To create a mentor on the
+// live Railway database instead, put its public URL in front of the command:
+//   DATABASE_URL="postgresql://...proxy.rlwy.net:PORT/railway" npm run create-mentor
 
 import { existsSync } from "node:fs";
 import { stdin, stdout } from "node:process";
@@ -12,7 +13,7 @@ import readline from "node:readline/promises";
 import bcrypt from "bcryptjs";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
-const { execute, queryOne } = await import("../lib/db.js");
+const { closeDb, execute, queryOne } = await import("../lib/db.js");
 const { normalizePhone } = await import("../lib/phone.js");
 
 // When answers are piped in (not typed), read them all up front, one per line.
@@ -60,3 +61,4 @@ if (existing) {
   ]);
   console.log(`Created mentor ${first} ${last} (${phone}). Log in at /login.`);
 }
+await closeDb();
