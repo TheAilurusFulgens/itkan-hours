@@ -40,6 +40,19 @@ export async function signOutAllAction() {
   refreshAll();
 }
 
+/** Sign out without adding the session's hours (e.g. a student who forgot to sign out). */
+export async function signOutUncountedAction(formData) {
+  const mentor = await requireMentor();
+  await signOutSession(id(formData), { by: mentorName(mentor), method: "web", countHours: false });
+  refreshAll();
+}
+
+export async function signOutAllUncountedAction() {
+  const mentor = await requireMentor();
+  await signOutEveryone({ by: mentorName(mentor), method: "web", countHours: false });
+  refreshAll();
+}
+
 // ── Students ────────────────────────────────────────────────
 
 /** Reads and checks the student form. Returns { values } or { error }. */

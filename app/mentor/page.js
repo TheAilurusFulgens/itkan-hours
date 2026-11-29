@@ -1,5 +1,13 @@
 import Link from "next/link";
-import { disableKioskAction, enableKioskAction, markReviewedAction, signOutAction, signOutAllAction } from "@/app/actions/mentor";
+import {
+  disableKioskAction,
+  enableKioskAction,
+  markReviewedAction,
+  signOutAction,
+  signOutAllAction,
+  signOutAllUncountedAction,
+  signOutUncountedAction,
+} from "@/app/actions/mentor";
 import ActionForm from "@/components/ActionForm";
 import ConfirmButton from "@/components/ConfirmButton";
 import Nav from "@/components/Nav";
@@ -37,9 +45,19 @@ export default async function MentorDashboard() {
               <div className="row">
                 <Link className="btn" href="/mentor/sessions/new">+ Add session</Link>
                 {open.length > 0 && (
-                  <form action={signOutAllAction}>
-                    <ConfirmButton message={`Sign out all ${open.length} students now?`}>Sign out everyone</ConfirmButton>
-                  </form>
+                  <>
+                    <form action={signOutAllAction}>
+                      <ConfirmButton message={`Sign out all ${open.length} students now?`}>Sign out everyone</ConfirmButton>
+                    </form>
+                    <form action={signOutAllUncountedAction}>
+                      <ConfirmButton
+                        className="btn"
+                        message={`Sign out all ${open.length} students WITHOUT counting today's hours? You can count a session again from its edit page.`}
+                      >
+                        Sign out everyone, don't count
+                      </ConfirmButton>
+                    </form>
+                  </>
                 )}
               </div>
             </div>
@@ -66,10 +84,22 @@ export default async function MentorDashboard() {
                         <td className="muted">{formatTime(s.time_in)}</td>
                         <td style={{ fontWeight: 600 }}>{formatDuration((now - s.time_in) / HOUR_MS)}</td>
                         <td className="num">
-                          <form action={signOutAction}>
-                            <input type="hidden" name="id" value={s.id} />
-                            <button className="btn primary small" type="submit">Sign out</button>
-                          </form>
+                          <div className="row" style={{ justifyContent: "flex-end", flexWrap: "nowrap" }}>
+                            <form action={signOutAction}>
+                              <input type="hidden" name="id" value={s.id} />
+                              <button className="btn primary small" type="submit">Sign out</button>
+                            </form>
+                            <form action={signOutUncountedAction}>
+                              <input type="hidden" name="id" value={s.id} />
+                              <button
+                                className="btn small"
+                                type="submit"
+                                aria-label={`Sign out ${s.first_name} ${s.last_name} without counting hours`}
+                              >
+                                Don't count
+                              </button>
+                            </form>
+                          </div>
                         </td>
                       </tr>
                     ))}
