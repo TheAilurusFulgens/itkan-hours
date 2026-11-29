@@ -1,7 +1,7 @@
 "use client";
 
-// A phone number box that formats as you type: 9722822008 -> (972) 282-2008.
-// US numbers only, so a pasted "+1 972 282 2008" becomes "(972) 282-2008" too.
+// A phone number box that formats as you type: 2145550123 -> (214) 555-0123.
+// US numbers only, so a pasted "+1 214 555 0123" becomes "(214) 555-0123" too.
 // The form still submits the formatted text; the server strips it back to digits.
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
