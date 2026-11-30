@@ -152,9 +152,9 @@ export default async function MentorDashboard() {
                 {config.telnyx.phoneNumber ? <span className="pill">Active</span> : <span className="pill warn">Not set up</span>}
               </div>
               <p className="muted small" style={{ margin: 0 }}>
-                Text a student's 4-digit code to{" "}
+                Text a student's first name (add a last initial if two share it, like "Ahmad G") or 4-digit code to{" "}
                 <strong style={{ color: "var(--ink)" }}>{config.telnyx.phoneNumber ? formatPhone(config.telnyx.phoneNumber) : "the team number"}</strong>.
-                Send several codes separated by spaces, <strong style={{ color: "var(--ink)" }}>ALL</strong> to sign out
+                Send several at once, <strong style={{ color: "var(--ink)" }}>ALL</strong> to sign out
                 everyone, or <strong style={{ color: "var(--ink)" }}>WHO</strong> to see who's in.
               </p>
               <ul className="stack small" style={{ listStyle: "none", padding: 0, gap: 6 }}>
