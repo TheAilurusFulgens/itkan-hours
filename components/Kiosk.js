@@ -1,17 +1,40 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { kioskSignInAction } from "@/app/actions/kiosk";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "clear", "0", "back"];
 const MESSAGE_SECONDS = 5;
 const REFRESH_SECONDS = 30; // picks up sign-outs mentors make by text
 
-export default function Kiosk() {
+/** Asks the browser where this device is. Resolves to { lat, lng, accuracy } or rejects with a message. */
+function getLocation() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject("This browser can't share its location. Use the lab kiosk instead.");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy }),
+      (err) =>
+        reject(
+          err.code === err.PERMISSION_DENIED
+            ? "Location is blocked. Allow location for this site in your browser settings, then try again."
+            : "We couldn't find your location. Check that Location Services is on and try again."
+        ),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  });
+}
+
+/**
+ * The sign-in form. On the approved lab kiosk it just sends the code. On anyone else's
+ * device (`needsLocation`), it first asks for the device's location; the server checks
+ * that it's at the lab.
+ */
+export default function Kiosk({ needsLocation = false }) {
   const [state, formAction, pending] = useActionState(kioskSignInAction, null);
   const [code, setCode] = useState("");
   const [visibleResult, setVisibleResult] = useState(null);
+  const [locating, setLocating] = useState(false);
   const inputRef = useRef(null);
   const router = useRouter();
 
@@ -38,13 +61,38 @@ export default function Kiosk() {
     inputRef.current?.focus();
   };
 
+  async function handleSubmit(e) {
+    if (!needsLocation) return; // the kiosk submits normally
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    setVisibleResult(null);
+    setLocating(true);
+    try {
+      const { lat, lng, accuracy } = await getLocation();
+      formData.set("lat", lat);
+      formData.set("lng", lng);
+      formData.set("accuracy", accuracy);
+      startTransition(() => formAction(formData));
+    } catch (message) {
+      setVisibleResult({ error: String(message) });
+    } finally {
+      setLocating(false);
+    }
+  }
+
+  const busy = pending || locating;
+
   return (
-    <form action={formAction} className="stack" style={{ gap: 20, flex: 1 }}>
+    <form action={formAction} onSubmit={handleSubmit} className="stack" style={{ gap: 20, flex: 1 }}>
       <div className="stack" style={{ gap: 4 }}>
         <label htmlFor="code" style={{ fontFamily: "var(--font-head)", fontSize: 30 }}>
           Enter the last 4 digits of your phone number
         </label>
-        <span className="muted" style={{ fontSize: 16 }}>You sign in here. A mentor signs you out when you leave.</span>
+        <span className="muted" style={{ fontSize: 16 }}>
+          {needsLocation
+            ? "You can sign in from your phone while you're at the lab. We'll ask for your location to check. A mentor signs you out when you leave."
+            : "You sign in here. A mentor signs you out when you leave."}
+        </span>
       </div>
 
       <div className="kiosk-input-row">
@@ -65,8 +113,8 @@ export default function Kiosk() {
             setCode(e.target.value.replace(/\D/g, "").slice(0, 4));
           }}
         />
-        <button className="kiosk-submit" type="submit" disabled={pending || code.length !== 4}>
-          {pending ? "Signing in…" : "Sign in"}
+        <button className="kiosk-submit" type="submit" disabled={busy || code.length !== 4}>
+          {locating ? "Checking location…" : pending ? "Signing in…" : "Sign in"}
         </button>
       </div>
 

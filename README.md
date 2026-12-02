@@ -17,7 +17,7 @@ sign-in, sign-out and leaderboard parts of Team 254's
 - **The leaderboard** ranks students by hours for the season, this month or this week.
 - **Mentors log in** with their full phone number and a password. Any mentor can add or
   remove students and other mentors.
-- **The kiosk only works on devices a mentor has approved**, so nobody can sign in from home.
+- **Students sign in on the lab kiosk or their own phone.** The kiosk is a device a mentor approved. A phone only works when its location is within 150 m of the lab (`LAB_RADIUS_METERS`), so nobody can sign in from home.
 
 ## Run it on your computer
 

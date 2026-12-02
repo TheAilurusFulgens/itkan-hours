@@ -1,4 +1,5 @@
-// The lab kiosk: students type the last 4 digits of their phone number to sign in.
+// Lab sign-in: students type the last 4 digits of their phone number. Works on the
+// mentor-approved kiosk, or on a student's own phone when it's at the lab.
 
 import Link from "next/link";
 import Kiosk, { KioskClock } from "@/components/Kiosk";
@@ -26,17 +27,8 @@ export default async function KioskPage() {
           <KioskClock timeZone={config.timeZone} initial={formatTime(Date.now())} />
         </header>
 
-        {device ? (
-          <Kiosk />
-        ) : (
-          <div className="alert warn stack" role="status">
-            <strong>This device isn't the lab kiosk.</strong>
-            <span>
-              Students can only sign in on a device a mentor has approved, so nobody can sign in from home. A mentor
-              can turn this on from the <Link href="/mentor">mentor dashboard</Link>.
-            </span>
-          </div>
-        )}
+        {/* The approved lab kiosk signs in directly; any other device must be at the lab. */}
+        <Kiosk needsLocation={!device} />
 
         <nav className="row small" aria-label="Other pages" style={{ marginTop: "auto" }}>
           <Link href="/leaderboard">Leaderboard</Link>

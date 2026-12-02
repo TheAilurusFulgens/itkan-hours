@@ -182,7 +182,7 @@ export default async function MentorDashboard() {
               ) : (
                 <ActionForm action={enableKioskAction}>
                   <p className="muted small" style={{ margin: 0 }}>
-                    Open this page on the lab computer and turn it on there. Students can only sign in on approved devices.
+                    Open this page on the lab computer and turn it on there. The kiosk signs students in without a location check; students' own phones only work at the lab.
                   </p>
                   <div className="field">
                     <label htmlFor="kiosk-name">Device name</label>
