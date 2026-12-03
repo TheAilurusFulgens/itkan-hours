@@ -11,7 +11,17 @@ export async function kioskSignInAction(_prev, formData) {
   // has to send a location near the lab.
   if (!(await getKioskDevice())) {
     const where = checkAtLab(readLocation(formData));
-    if (!where.ok) return { error: where.error, at: Date.now() };
+    if (!where.ok) {
+      // Shows up in the Netlify function log, so mentors can see why phones are being
+      // turned away. Distances only; we never log where a student actually is.
+      console.info(
+        `[phone sign-in] refused: ${where.reason}`,
+        where.meters != null ? `distance=${Math.round(where.meters)}m` : "",
+        where.accuracy != null ? `accuracy=${Math.round(where.accuracy)}m` : "",
+        `browser=${String(formData.get("browser") ?? "").slice(0, 20)}`
+      );
+      return { error: where.error, reason: where.reason, at: Date.now() };
+    }
   }
   const result = await signInByCode(formData.get("code"));
   if (!result.ok) return { error: result.error, at: Date.now() };
