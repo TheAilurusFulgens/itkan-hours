@@ -53,6 +53,16 @@ export async function signOutAllUncountedAction() {
   refreshAll();
 }
 
+// ── Students' phones (NFC tags) ─────────────────────────────
+
+/** Unlinks a student's phone, e.g. it was lost or someone linked the wrong phone. */
+export async function unlinkPhoneAction(formData) {
+  await requireMentor();
+  const hash = String(formData.get("device") ?? "");
+  if (/^[0-9a-f]{64}$/.test(hash)) await execute(`DELETE FROM student_devices WHERE token_hash = ?`, [hash]);
+  refreshAll();
+}
+
 // ── Students ────────────────────────────────────────────────
 
 /** Reads and checks the student form. Returns { values } or { error }. */

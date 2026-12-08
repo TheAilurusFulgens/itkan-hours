@@ -7,6 +7,7 @@ import {
   signOutAllAction,
   signOutAllUncountedAction,
   signOutUncountedAction,
+  unlinkPhoneAction,
 } from "@/app/actions/mentor";
 import ActionForm from "@/components/ActionForm";
 import ConfirmButton from "@/components/ConfirmButton";
@@ -17,21 +18,43 @@ import { query } from "@/lib/db";
 import { todaySummary } from "@/lib/hours";
 import { getKioskDevice } from "@/lib/kiosk";
 import { HOUR_MS, openSessions, sessionsNeedingReview } from "@/lib/labSessions";
+import { linkedDevices, recentTaps } from "@/lib/nfc";
 import { formatPhone, maskPhone } from "@/lib/phone";
 import { formatDate, formatDuration, formatTime, startOfDay } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Mentor dashboard · ITKAN Hours" };
 
+const PHONE_LABEL = { ios: "iPhone", android: "Android" };
+
+// How each tap shows in the "Tag taps" log.
+const TAP_STATUS = {
+  done: (t) => t.result,
+  pending: () => "Waiting for their code",
+  expired: () => `Didn't finish within ${config.nfc.tapMinutes} minutes`,
+  refused: (t) =>
+    ({
+      reused: "Refused: link was already used (old or shared link)",
+      "bad-signature": "Refused: not one of our tags, or wrong keys",
+      undecryptable: "Refused: not one of our tags, or wrong keys",
+      missing: "Refused: link without the tag's code",
+      malformed: "Refused: link without the tag's code",
+      "no-keys": "Refused: tag keys not set on the server",
+      "too many wrong codes": "Refused: too many wrong codes",
+    })[t.result] ?? `Refused: ${t.result}`,
+};
+
 export default async function MentorDashboard() {
   await requireMentor();
   const now = Date.now();
-  const [open, review, today, mentors, kiosk] = await Promise.all([
+  const [open, review, today, mentors, kiosk, taps, phones] = await Promise.all([
     openSessions(),
     sessionsNeedingReview(),
     todaySummary(startOfDay()),
     query(`SELECT first_name, last_name, phone FROM mentors WHERE active = 1 ORDER BY first_name`),
     getKioskDevice(),
+    recentTaps(15),
+    linkedDevices(),
   ]);
 
   return (
@@ -135,6 +158,34 @@ export default async function MentorDashboard() {
                 })}
               </div>
             )}
+
+            <h2 style={{ marginTop: 12 }}>Tag taps</h2>
+            {taps.length === 0 ? (
+              <p className="muted" style={{ margin: 0 }}>No one has tapped a tag yet.</p>
+            ) : (
+              <div className="table-wrap">
+                <table style={{ minWidth: 520 }}>
+                  <thead>
+                    <tr>
+                      <th scope="col">When</th>
+                      <th scope="col">Tag</th>
+                      <th scope="col">Student</th>
+                      <th scope="col">What happened</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {taps.map((t) => (
+                      <tr key={t.id}>
+                        <td className="muted" style={{ whiteSpace: "nowrap" }}>{formatDate(t.created_at)} {formatTime(t.created_at)}</td>
+                        <td>{t.action === "out" ? "Sign out" : "Sign in"}</td>
+                        <td>{t.first_name ? `${t.first_name} ${t.last_name}` : <span className="muted">—</span>}</td>
+                        <td className={t.status === "done" && t.ok ? "" : "muted"}>{TAP_STATUS[t.status]?.(t) ?? t.status}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </section>
 
           <aside className="side">
@@ -190,6 +241,31 @@ export default async function MentorDashboard() {
                   </div>
                   <button className="btn" type="submit">Use this browser as the kiosk</button>
                 </ActionForm>
+              )}
+            </div>
+
+            <div className="card">
+              <h2 style={{ fontSize: 18 }}>Linked phones <span className="muted" style={{ fontWeight: 500 }}>· {phones.length}</span></h2>
+              <p className="muted small" style={{ margin: 0 }}>
+                A phone is linked the first time a student taps a tag and types their code. After that, a tap signs them in or out.
+              </p>
+              {phones.length > 0 && (
+                <ul className="stack small" style={{ listStyle: "none", padding: 0, gap: 6 }}>
+                  {phones.map((p) => (
+                    <li key={p.token_hash} className="row" style={{ justifyContent: "space-between", flexWrap: "nowrap" }}>
+                      <span>
+                        {p.first_name} {p.last_name}{" "}
+                        <span className="muted">· {PHONE_LABEL[p.browser?.split("-")[0]] ?? "phone"}, used {formatDate(p.last_used_at)}</span>
+                      </span>
+                      <form action={unlinkPhoneAction}>
+                        <input type="hidden" name="device" value={p.token_hash} />
+                        <ConfirmButton className="btn small" message={`Unlink this phone from ${p.first_name} ${p.last_name}? They'll type their code again on their next tap.`}>
+                          Unlink
+                        </ConfirmButton>
+                      </form>
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
 

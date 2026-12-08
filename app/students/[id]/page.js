@@ -9,7 +9,7 @@ import { formatDate, formatTime, startOfSeason } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 
-const METHOD_LABEL = { sms: "Text", web: "Web", manual: "Entered by", auto: "Automatic" };
+const METHOD_LABEL = { sms: "Text", web: "Web", nfc: "Tag", manual: "Entered by", auto: "Automatic" };
 
 export default async function StudentPage({ params }) {
   const rawId = (await params).id;

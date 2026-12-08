@@ -167,8 +167,8 @@ export default function Kiosk({ needsLocation = false }) {
         </label>
         <span className="muted" style={{ fontSize: 16 }}>
           {needsLocation
-            ? "You can sign in from your phone while you're at the lab. We'll ask for your location to check. A mentor signs you out when you leave."
-            : "You sign in here. A mentor signs you out when you leave."}
+            ? "You can sign in from your phone while you're at the lab. We'll ask for your location to check. Tap the Sign out tag when you leave."
+            : "Sign in here, or tap your phone on the Sign in tag. Tap the Sign out tag when you leave."}
         </span>
       </div>
 
