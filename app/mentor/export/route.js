@@ -17,7 +17,7 @@ export async function GET(request) {
   const range = parseRange(new URL(request.url).searchParams.get("range"));
   const rows = await leaderboard(RANGES[range].since());
   const lines = [
-    ["Rank", "Last Name", "First Name", "Hours", "Sessions"],
+    ["Rank", "Last Name", "First Name", "Hours", "Visits"],
     ...rows.map((r) => [r.rank, r.last_name, r.first_name, r.hours.toFixed(2), r.sessions]),
   ].map((row) => row.map(cell).join(","));
   const date = new Date().toISOString().slice(0, 10);

@@ -12,6 +12,7 @@ import {
 import ActionForm from "@/components/ActionForm";
 import ConfirmButton from "@/components/ConfirmButton";
 import Nav from "@/components/Nav";
+import { StarWatermark } from "@/components/Star";
 import { requireMentor } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { query } from "@/lib/db";
@@ -65,18 +66,21 @@ export default async function MentorDashboard() {
         <div className="columns">
           <section className="main">
             <div className="page-head">
-              <h1>In the lab now <span className="muted" style={{ fontWeight: 500 }}>· {open.length}</span></h1>
-              <div className="row">
-                <Link className="btn" href="/mentor/sessions/new">+ Add session</Link>
+              <h1 className="row" style={{ gap: 14 }}>In the lab now <span className="count">{open.length}</span></h1>
+              <div className="row" style={{ gap: 8 }}>
+                <Link className="btn" href="/mentor/sessions/new">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                  Add visit
+                </Link>
                 {open.length > 0 && (
                   <>
                     <form action={signOutAllAction}>
-                      <ConfirmButton message={`Sign out all ${open.length} students now?`}>Sign out everyone</ConfirmButton>
+                      <ConfirmButton className="btn dark" message={`Sign out all ${open.length} students now?`}>Sign out everyone</ConfirmButton>
                     </form>
                     <form action={signOutAllUncountedAction}>
                       <ConfirmButton
                         className="btn"
-                        message={`Sign out all ${open.length} students WITHOUT counting today's hours? You can count a session again from its edit page.`}
+                        message={`Sign out all ${open.length} students WITHOUT counting today's hours? You can count a visit again from its edit page.`}
                       >
                         Sign out everyone, don't count
                       </ConfirmButton>
@@ -90,12 +94,12 @@ export default async function MentorDashboard() {
               {open.length === 0 ? (
                 <div className="empty">Nobody is signed in.</div>
               ) : (
-                <table style={{ minWidth: 520 }}>
+                <table style={{ minWidth: 600 }}>
                   <thead>
                     <tr>
                       <th scope="col">Student</th>
                       <th scope="col">Code</th>
-                      <th scope="col">Signed in</th>
+                      <th scope="col">In</th>
                       <th scope="col">So far</th>
                       <th scope="col"><span className="sr-only">Actions</span></th>
                     </tr>
@@ -103,12 +107,17 @@ export default async function MentorDashboard() {
                   <tbody>
                     {open.map((s) => (
                       <tr key={s.id}>
-                        <td><Link href={`/students/${s.student_id}`} style={{ fontWeight: 500, textDecoration: "none" }}>{s.first_name} {s.last_name}</Link></td>
-                        <td className="muted">{s.code}</td>
-                        <td className="muted">{formatTime(s.time_in)}</td>
-                        <td style={{ fontWeight: 600 }}>{formatDuration((now - s.time_in) / HOUR_MS)}</td>
+                        <td>
+                          <span className="who">
+                            <span className="avatar" aria-hidden="true">{s.first_name[0]}{s.last_name[0]}</span>
+                            <Link href={`/students/${s.student_id}`}>{s.first_name} {s.last_name}</Link>
+                          </span>
+                        </td>
+                        <td className="mono muted">{s.code}</td>
+                        <td className="mono muted">{formatTime(s.time_in)}</td>
+                        <td className="mono" style={{ fontWeight: 500, fontSize: 15 }}>{formatDuration((now - s.time_in) / HOUR_MS)}</td>
                         <td className="num">
-                          <div className="row" style={{ justifyContent: "flex-end", flexWrap: "nowrap" }}>
+                          <div className="row" style={{ justifyContent: "flex-end", flexWrap: "nowrap", gap: 6 }}>
                             <form action={signOutAction}>
                               <input type="hidden" name="id" value={s.id} />
                               <button className="btn primary small" type="submit">Sign out</button>
@@ -116,7 +125,7 @@ export default async function MentorDashboard() {
                             <form action={signOutUncountedAction}>
                               <input type="hidden" name="id" value={s.id} />
                               <button
-                                className="btn small"
+                                className="btn small ghost"
                                 type="submit"
                                 aria-label={`Sign out ${s.first_name} ${s.last_name} without counting hours`}
                               >
@@ -132,7 +141,9 @@ export default async function MentorDashboard() {
               )}
             </div>
 
-            <h2 style={{ marginTop: 12 }}>Needs review</h2>
+            <h2 className="row" style={{ marginTop: 20, gap: 10 }}>
+              Needs review {review.length > 0 && <span className="pill warn mono">{review.length}</span>}
+            </h2>
             {review.length === 0 ? (
               <p className="muted" style={{ margin: 0 }}>Nothing to review.</p>
             ) : (
@@ -140,18 +151,18 @@ export default async function MentorDashboard() {
                 {review.map((s) => {
                   const hours = (s.time_out - s.time_in) / HOUR_MS;
                   return (
-                    <div key={s.id} className="alert warn row" style={{ justifyContent: "space-between" }}>
-                      <span style={{ flex: "1 1 260px" }}>
+                    <div key={s.id} className="review">
+                      <span className="what">
                         <strong>{s.first_name} {s.last_name}</strong>{" "}
                         {s.signout_method === "auto"
-                          ? `wasn't signed out on ${formatDate(s.time_in)}. Signed out automatically, counted ${hours.toFixed(1)} hrs.`
-                          : `has a ${hours.toFixed(1)} hr session on ${formatDate(s.time_in)}. That looks too long.`}
+                          ? `wasn't signed out on ${formatDate(s.time_in)}. Signed out overnight, counted ${hours.toFixed(1)} hrs.`
+                          : `has a ${hours.toFixed(1)} hr visit on ${formatDate(s.time_in)}. That looks too long.`}
                       </span>
-                      <span className="row">
+                      <span className="row" style={{ gap: 6 }}>
                         <Link className="btn small" href={`/mentor/sessions/${s.id}`}>Fix times</Link>
                         <form action={markReviewedAction}>
                           <input type="hidden" name="id" value={s.id} />
-                          <button className="btn small" type="submit">It's correct</button>
+                          <button className="btn small ghost" type="submit">It's correct</button>
                         </form>
                       </span>
                     </div>
@@ -160,29 +171,35 @@ export default async function MentorDashboard() {
               </div>
             )}
 
-            <h2 style={{ marginTop: 12 }}>Tag taps</h2>
+            <h2 style={{ marginTop: 20 }}>Tag taps</h2>
             {taps.length === 0 ? (
               <p className="muted" style={{ margin: 0 }}>No one has tapped a tag yet.</p>
             ) : (
               <div className="table-wrap">
-                <table style={{ minWidth: 520 }}>
+                <table style={{ minWidth: 560 }}>
                   <thead>
                     <tr>
                       <th scope="col">When</th>
-                      <th scope="col">Action</th>
                       <th scope="col">Student</th>
                       <th scope="col">What happened</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {taps.map((t) => (
-                      <tr key={t.id}>
-                        <td className="muted" style={{ whiteSpace: "nowrap" }}>{formatDate(t.created_at)} {formatTime(t.created_at)}</td>
-                        <td>{t.status !== "done" ? <span className="muted">—</span> : t.action === "out" ? "Sign out" : "Sign in"}</td>
-                        <td>{t.first_name ? `${t.first_name} ${t.last_name}` : <span className="muted">—</span>}</td>
-                        <td className={t.status === "done" && t.ok ? "" : "muted"}>{TAP_STATUS[t.status]?.(t) ?? t.status}</td>
-                      </tr>
-                    ))}
+                    {taps.map((t) => {
+                      const tone = t.status === "done" && t.ok ? "" : t.status === "refused" || t.status === "expired" || t.status === "done" ? " warn" : " gray";
+                      return (
+                        <tr key={t.id}>
+                          <td className="mono muted" style={{ whiteSpace: "nowrap", fontSize: 13 }}>{formatDate(t.created_at)} {formatTime(t.created_at)}</td>
+                          <td style={{ fontWeight: 500, whiteSpace: "nowrap" }}>{t.first_name ? `${t.first_name} ${t.last_name}` : <span className="muted">—</span>}</td>
+                          <td className={tone ? "muted" : ""}>
+                            <span className="status">
+                              <span className={`dot${tone}`} aria-hidden="true" />
+                              {TAP_STATUS[t.status]?.(t) ?? t.status}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -190,51 +207,62 @@ export default async function MentorDashboard() {
           </section>
 
           <aside className="side">
-            <div className="card">
-              <h2 style={{ fontSize: 18 }}>Today</h2>
-              <div className="grid-stats" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
-                <div className="stat" style={{ background: "var(--bg)", border: 0 }}><span className="muted small">Students</span><span className="value">{today.students}</span></div>
-                <div className="stat" style={{ background: "var(--bg)", border: 0 }}><span className="muted small">Team hours</span><span className="value">{today.hours.toFixed(1)}</span></div>
+            <div className="card dark">
+              <StarWatermark size={220} style={{ right: -70, top: -70, opacity: 0.18 }} />
+              <h2 style={{ fontSize: 17 }}>Today</h2>
+              <div className="tile-stats" style={{ marginTop: 18 }}>
+                <div><span className="label">Students</span><span className="value">{today.students}</span></div>
+                <div><span className="label">Team hours</span><span className="value" style={{ color: "var(--mint)" }}>{today.hours.toFixed(1)}</span></div>
               </div>
             </div>
 
             <div className="card">
               <div className="row" style={{ justifyContent: "space-between" }}>
-                <h2 style={{ fontSize: 18 }}>Text sign-out</h2>
-                {config.telnyx.phoneNumber ? <span className="pill">Active</span> : <span className="pill warn">Not set up</span>}
+                <h2 style={{ fontSize: 17 }}>Sign out by text</h2>
+                {config.telnyx.phoneNumber ? <span className="pill live">On</span> : <span className="pill warn">Not set up</span>}
               </div>
-              <p className="muted small" style={{ margin: 0 }}>
-                Text a student's first name (add a last initial if two share it, like "Ahmad G") or 4-digit code to{" "}
-                <strong style={{ color: "var(--ink)" }}>{config.telnyx.phoneNumber ? formatPhone(config.telnyx.phoneNumber) : "the team number"}</strong>.
-                Send several at once, <strong style={{ color: "var(--ink)" }}>ALL</strong> to sign out
-                everyone, or <strong style={{ color: "var(--ink)" }}>WHO</strong> to see who's in.
+              <p className="muted" style={{ margin: "12px 0 0", fontSize: 14 }}>
+                Text{" "}
+                <strong style={{ color: "var(--ink)" }}>{config.telnyx.phoneNumber ? formatPhone(config.telnyx.phoneNumber) : "the team number"}</strong>{" "}
+                from a mentor&apos;s phone. Send several at once if you like.
               </p>
-              <ul className="stack small" style={{ listStyle: "none", padding: 0, gap: 6 }}>
+              <dl className="commands">
+                <dt><span className="keycap">4518</span></dt><dd>Sign out one student by code</dd>
+                <dt><span className="keycap">Ahmad G</span></dt><dd>or by first name, plus a last initial if two share it</dd>
+                <dt><span className="keycap">ALL</span></dt><dd>Sign out everyone</dd>
+                <dt><span className="keycap">WHO</span></dt><dd>See who&apos;s in the lab</dd>
+              </dl>
+              <ul className="list-plain small" style={{ paddingTop: 14, borderTop: "1px solid var(--line-soft)" }}>
                 {mentors.map((m) => (
-                  <li key={m.phone} className="row" style={{ justifyContent: "space-between" }}>
+                  <li key={m.phone}>
                     <span>{m.first_name} {m.last_name}</span>
-                    <span className="muted">{maskPhone(m.phone)}</span>
+                    <span className="muted mono" style={{ fontSize: 12 }}>{maskPhone(m.phone)}</span>
                   </li>
                 ))}
               </ul>
-              <Link href="/mentor/mentors" className="small" style={{ fontWeight: 600 }}>Manage mentors</Link>
+              <Link href="/mentor/mentors" className="small" style={{ display: "inline-block", fontWeight: 600 }}>Manage mentors</Link>
             </div>
 
             <div className="card">
-              <h2 style={{ fontSize: 18 }}>Lab kiosk</h2>
+              <div className="row" style={{ justifyContent: "space-between" }}>
+                <h2 style={{ fontSize: 17 }}>Lab kiosk</h2>
+                {kiosk && <span className="pill live">This browser</span>}
+              </div>
               {kiosk ? (
                 <>
-                  <p className="small" style={{ margin: 0 }}>
-                    This browser is <strong>{kiosk.name}</strong>. Students can sign in on it. Turned on by {kiosk.created_by}.
+                  <p className="muted" style={{ margin: "12px 0 0", fontSize: 14 }}>
+                    This browser is the kiosk <strong style={{ color: "var(--ink)" }}>{kiosk.name}</strong>. Students can sign in here
+                    without a location check. Turned on by {kiosk.created_by}.
                   </p>
                   <form action={disableKioskAction}>
-                    <button className="btn small" type="submit">Turn off kiosk on this browser</button>
+                    <button className="btn small ghost" type="submit">Turn off kiosk here</button>
                   </form>
                 </>
               ) : (
                 <ActionForm action={enableKioskAction}>
-                  <p className="muted small" style={{ margin: 0 }}>
-                    Open this page on the lab computer and turn it on there. The kiosk signs students in without a location check; students' own phones only work at the lab.
+                  <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+                    Open this page on the lab computer and turn it on there. The kiosk signs students in without a location
+                    check; students&apos; own phones only work at the lab.
                   </p>
                   <div className="field">
                     <label htmlFor="kiosk-name">Device name</label>
@@ -246,21 +274,21 @@ export default async function MentorDashboard() {
             </div>
 
             <div className="card">
-              <h2 style={{ fontSize: 18 }}>Linked phones <span className="muted" style={{ fontWeight: 500 }}>· {phones.length}</span></h2>
-              <p className="muted small" style={{ margin: 0 }}>
-                A phone is linked the first time a student taps a tag and types their code. After that, one tap signs them in, and the next lets them sign out.
+              <h2 style={{ fontSize: 17 }}>Linked phones <span className="muted mono" style={{ fontSize: 14, fontWeight: 400 }}>{phones.length}</span></h2>
+              <p className="muted" style={{ margin: "8px 0 0", fontSize: 14 }}>
+                A phone is linked the first time a student taps a tag and types their code. After that, one tap signs them in.
               </p>
               {phones.length > 0 && (
-                <ul className="stack small" style={{ listStyle: "none", padding: 0, gap: 6 }}>
+                <ul className="list-plain">
                   {phones.map((p) => (
-                    <li key={p.token_hash} className="row" style={{ justifyContent: "space-between", flexWrap: "nowrap" }}>
+                    <li key={p.token_hash}>
                       <span>
                         {p.first_name} {p.last_name}{" "}
-                        <span className="muted">· {PHONE_LABEL[p.browser?.split("-")[0]] ?? "phone"}, used {formatDate(p.last_used_at)}</span>
+                        <span className="muted">· {PHONE_LABEL[p.browser?.split("-")[0]] ?? "phone"}, {formatDate(p.last_used_at)}</span>
                       </span>
                       <form action={unlinkPhoneAction}>
                         <input type="hidden" name="device" value={p.token_hash} />
-                        <ConfirmButton className="btn small" message={`Unlink this phone from ${p.first_name} ${p.last_name}? They'll type their code again on their next tap.`}>
+                        <ConfirmButton className="btn-link" message={`Unlink this phone from ${p.first_name} ${p.last_name}? They'll type their code again on their next tap.`}>
                           Unlink
                         </ConfirmButton>
                       </form>
@@ -270,7 +298,10 @@ export default async function MentorDashboard() {
               )}
             </div>
 
-            <a className="btn" href="/mentor/export">Export hours (CSV)</a>
+            <a className="btn" href="/mentor/export" style={{ minHeight: 46 }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+              Export hours (CSV)
+            </a>
           </aside>
         </div>
       </main>
