@@ -20,6 +20,7 @@ import {
   TAP_COOKIE,
   unlinkDevice,
 } from "@/lib/nfc";
+import { isRateLimited, RATE_LIMITED_CODE, recordFailure } from "@/lib/rateLimit";
 import { hashToken } from "@/lib/tokens";
 
 export async function tapCodeAction(_prev, formData) {
@@ -29,8 +30,10 @@ export async function tapCodeAction(_prev, formData) {
   if (tap.status === "expired") redirect("/tap"); // the page explains it
   if (tap.status !== "pending") redirect("/tap");
 
+  if (await isRateLimited("code")) return { error: RATE_LIMITED_CODE };
   const student = await findActiveStudentByCode(formData.get("code"));
   if (!student) {
+    await recordFailure("code");
     const attempts = tap.attempts + 1;
     if (attempts >= MAX_CODE_ATTEMPTS) {
       await execute(`UPDATE nfc_taps SET attempts = ?, status = 'refused', result = 'too many wrong codes' WHERE id = ?`, [attempts, tap.id]);

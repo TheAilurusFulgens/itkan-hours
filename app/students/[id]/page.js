@@ -17,8 +17,12 @@ export default async function StudentPage({ params }) {
   const student = studentId ? await queryOne(`SELECT * FROM students WHERE id = ?`, [studentId]) : null;
   if (!student) notFound();
 
+  // Removed students' pages are for mentors only.
+  const viewer = await getMentor();
+  if (!student.active && !viewer) notFound();
+
   const [mentor, totals, weeks, sessions, open, board] = await Promise.all([
-    getMentor(),
+    viewer,
     studentTotals(student.id),
     weeklyHours(student.id),
     recentSessions(student.id),

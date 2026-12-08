@@ -16,7 +16,7 @@ export async function GET(request, { params }) {
   const url = new URL(request.url);
   const result = await startTap({
     action,
-    params: { picc_data: url.searchParams.get("picc_data"), cmac: url.searchParams.get("cmac") },
+    query: url.search, // raw, so a tag whose offsets are one character off still reads (see verifyTapQuery)
     browser: browserLabel(request.headers.get("user-agent") ?? ""),
     deviceToken: request.cookies.get(DEVICE_COOKIE)?.value,
   });

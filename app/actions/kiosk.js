@@ -4,12 +4,15 @@ import { revalidatePath } from "next/cache";
 import { checkAtLab, readLocation } from "@/lib/geofence";
 import { getKioskDevice } from "@/lib/kiosk";
 import { signInByCode } from "@/lib/labSessions";
+import { isRateLimited, RATE_LIMITED_CODE, recordFailure } from "@/lib/rateLimit";
 import { formatTime } from "@/lib/time";
 
 export async function kioskSignInAction(_prev, formData) {
   // The approved lab kiosk always works. Any other device (a student's own phone)
   // has to send a location near the lab.
-  if (!(await getKioskDevice())) {
+  const kiosk = await getKioskDevice();
+  if (!kiosk) {
+    if (await isRateLimited("code")) return { error: RATE_LIMITED_CODE, at: Date.now() };
     const where = checkAtLab(readLocation(formData));
     if (!where.ok) {
       // Shows up in the Netlify function log, so mentors can see why phones are being
@@ -24,7 +27,10 @@ export async function kioskSignInAction(_prev, formData) {
     }
   }
   const result = await signInByCode(formData.get("code"));
-  if (!result.ok) return { error: result.error, at: Date.now() };
+  if (!result.ok) {
+    if (result.wrongCode && !kiosk) await recordFailure("code");
+    return { error: result.error, at: Date.now() };
+  }
   revalidatePath("/");
   return {
     message: `Welcome, ${result.student.first_name}! Signed in at ${formatTime(Date.now())}.`,

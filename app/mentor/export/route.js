@@ -7,8 +7,9 @@ export const dynamic = "force-dynamic";
 
 const cell = (v) => {
   const s = String(v ?? "");
-  // Quote everything; a leading = + - @ is prefixed so spreadsheets don't run it as a formula.
-  return `"${(/^[=+\-@]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
+  // Quote everything; a leading = + - @ (or tab / carriage return) is prefixed so
+  // spreadsheets don't run it as a formula.
+  return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
 };
 
 export async function GET(request) {

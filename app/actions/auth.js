@@ -3,11 +3,16 @@
 import { redirect } from "next/navigation";
 import { endAllSessionsFor, hashPassword, logIn, logOut, MIN_PASSWORD_LENGTH, requireMentor } from "@/lib/auth";
 import { execute, queryOne } from "@/lib/db";
+import { isRateLimited, RATE_LIMITED_LOGIN, recordFailure } from "@/lib/rateLimit";
 import bcrypt from "bcryptjs";
 
 export async function loginAction(_prev, formData) {
+  if (await isRateLimited("login")) return { error: RATE_LIMITED_LOGIN };
   const result = await logIn(formData.get("phone"), formData.get("password"));
-  if (!result.ok) return { error: result.error };
+  if (!result.ok) {
+    await recordFailure("login");
+    return { error: result.error };
+  }
   redirect("/mentor");
 }
 
