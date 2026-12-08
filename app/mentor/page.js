@@ -18,7 +18,7 @@ import { query } from "@/lib/db";
 import { todaySummary } from "@/lib/hours";
 import { getKioskDevice } from "@/lib/kiosk";
 import { HOUR_MS, openSessions, sessionsNeedingReview } from "@/lib/labSessions";
-import { linkedDevices, recentTaps } from "@/lib/nfc";
+import { linkedDevices, recentTaps, SIGN_OUT_MINUTES } from "@/lib/nfc";
 import { formatPhone, maskPhone } from "@/lib/phone";
 import { formatDate, formatDuration, formatTime, startOfDay } from "@/lib/time";
 
@@ -31,7 +31,8 @@ const PHONE_LABEL = { ios: "iPhone", android: "Android" };
 const TAP_STATUS = {
   done: (t) => t.result,
   pending: () => "Waiting for their code",
-  expired: () => `Didn't finish within ${config.nfc.tapMinutes} minutes`,
+  confirm: () => "Signed in; seeing the Sign out button",
+  expired: (t) => (t.first_name ? `Saw the Sign out button but didn't press it within ${SIGN_OUT_MINUTES} minutes` : `Didn't finish within ${config.nfc.tapMinutes} minutes`),
   refused: (t) =>
     ({
       reused: "Refused: link was already used (old or shared link)",
@@ -247,7 +248,7 @@ export default async function MentorDashboard() {
             <div className="card">
               <h2 style={{ fontSize: 18 }}>Linked phones <span className="muted" style={{ fontWeight: 500 }}>· {phones.length}</span></h2>
               <p className="muted small" style={{ margin: 0 }}>
-                A phone is linked the first time a student taps a tag and types their code. After that, one tap signs them in, and the next signs them out.
+                A phone is linked the first time a student taps a tag and types their code. After that, one tap signs them in, and the next lets them sign out.
               </p>
               {phones.length > 0 && (
                 <ul className="stack small" style={{ listStyle: "none", padding: 0, gap: 6 }}>

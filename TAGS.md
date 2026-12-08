@@ -1,12 +1,10 @@
 # NFC tag: setting up the lab's sign-in/out tag
 
 The lab has one **NTAG 424 DNA** tag. A student holds their phone near it and taps the
-notification: if they're signed out it signs them in, and if they're signed in it signs
-them out. The first time on a new phone they also type the last 4 digits of their phone
-number, once.
-
-A second tap within 2 minutes of signing in doesn't sign you out (phones sometimes read
-a tag twice); the page says when a tap will sign you out instead.
+notification. If they're signed out, that signs them in. If they're signed in, the page
+shows how long they've been at the lab and a **Sign out** button, which only works once
+they check **I have cleaned my area**. The first time on a new phone they also type the
+last 4 digits of their phone number, once.
 
 ## How it stays honest
 

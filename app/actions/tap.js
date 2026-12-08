@@ -1,7 +1,7 @@
 "use server";
 
-// The /tap page's two buttons: "type your code" (first tap on a new phone) and
-// "this isn't my phone" (unlink).
+// The /tap page's buttons: "type your code" (first tap on a new phone), "Sign out"
+// (after checking "I have cleaned my area") and "this isn't my phone" (unlink).
 
 import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
@@ -10,6 +10,7 @@ import { execute } from "@/lib/db";
 import { findActiveStudentByCode } from "@/lib/labSessions";
 import {
   browserLabel,
+  confirmTapSignOut,
   DEVICE_COOKIE,
   DEVICE_COOKIE_OPTIONS,
   finishTap,
@@ -45,6 +46,17 @@ export async function tapCodeAction(_prev, formData) {
   store.set(DEVICE_COOKIE, deviceToken, DEVICE_COOKIE_OPTIONS());
 
   await finishTap(tap, student, hashToken(deviceToken));
+  revalidatePath("/", "layout");
+  redirect("/tap");
+}
+
+export async function tapSignOutAction(_prev, formData) {
+  if (formData.get("cleaned") !== "yes") return { error: "Check the box once your area is clean." };
+  const store = await cookies();
+  const tap = await getTap(store.get(TAP_COOKIE)?.value);
+  // Timed out, already signed out, or no tap: the page explains which.
+  if (tap?.status !== "confirm") redirect("/tap");
+  await confirmTapSignOut(tap);
   revalidatePath("/", "layout");
   redirect("/tap");
 }
