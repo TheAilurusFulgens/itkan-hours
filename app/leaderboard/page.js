@@ -46,7 +46,7 @@ function Row({ row, above, max, lastTop }) {
   return (
     <li className={`${top ? "top" : ""}${lastTop ? " podium-end" : ""}`}>
       <span className="lb-rank">
-        {top ? <StarBadge label={row.rank} fill={MEDAL[row.rank]} size={52} fontSize={19} /> : row.rank}
+        {top ? <StarBadge label={row.rank} tone={MEDAL[row.rank]} size={52} fontSize={19} /> : row.rank}
       </span>
       <div className="lb-lane" style={{ "--f": f, "--g": g }}>
         {g > f && <div className="lb-goal" />}

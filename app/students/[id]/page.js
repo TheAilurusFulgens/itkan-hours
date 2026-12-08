@@ -38,7 +38,7 @@ export default async function StudentPage({ params }) {
       <Nav />
       <main className="page" style={{ maxWidth: 1000, gap: 28 }}>
         <header className="row" style={{ gap: 18 }}>
-          <StarBadge label={`${student.first_name[0]}${student.last_name[0]}`} fill="var(--brand-soft)" color="var(--avatar-ink)" size={76} fontSize={20} />
+          <StarBadge label={`${student.first_name[0]}${student.last_name[0]}`} color="var(--avatar-ink)" size={76} fontSize={20} />
           <div className="stack" style={{ gap: 6 }}>
             <h1 style={{ fontSize: "clamp(30px, 6vw, 42px)" }}>{student.first_name} {student.last_name}</h1>
             <span className="muted">

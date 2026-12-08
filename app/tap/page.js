@@ -5,11 +5,11 @@ import { cookies } from "next/headers";
 import { forgetPhoneAction, tapCodeAction, tapSignOutAction } from "@/app/actions/tap";
 import ActionForm from "@/components/ActionForm";
 import { LogoTile } from "@/components/Nav";
-import { StarBadge, STAR_PATH } from "@/components/Star";
+import { StarBadge, StarMark } from "@/components/Star";
 import StarDial from "@/components/StarDial";
 import TapSignOut from "@/components/TapSignOut";
 import { config } from "@/lib/config";
-import { recentSessions, seasonStanding } from "@/lib/hours";
+import { lastFinishedVisit, seasonStanding } from "@/lib/hours";
 import { getOpenSession } from "@/lib/labSessions";
 import { DEVICE_COOKIE, getTap, REFUSED, SIGN_OUT_MINUTES, studentForDevice, TAP_COOKIE } from "@/lib/nfc";
 import { rankNote } from "@/lib/rankNote";
@@ -23,17 +23,16 @@ function clock(hours) {
   return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
-/** The star with a check (done) or an exclamation mark (didn't work) in it. */
+/** The logo's star with a check (done), or in gold with an exclamation mark (didn't work). */
 function ResultStar({ ok, size = 84 }) {
   return (
-    <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden="true" style={{ flex: "none" }}>
-      <path d={STAR_PATH} fill={ok ? "var(--mint)" : "var(--gold)"} />
+    <StarMark size={size} tone={ok ? undefined : "var(--gold)"} style={{ flex: "none" }}>
       {ok ? (
-        <path d="M33 51 L45 63 L68 39" fill="none" stroke="#0e1640" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M37 51 L46 60 L63 42" fill="none" stroke="var(--star-mint)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
       ) : (
-        <path d="M50 32 V55 M50 67 V68" fill="none" stroke="#0e1640" strokeWidth="7" strokeLinecap="round" />
+        <path d="M50 38 V54 M50 63 V64" fill="none" stroke="var(--gold)" strokeWidth="7" strokeLinecap="round" />
       )}
-    </svg>
+    </StarMark>
   );
 }
 
@@ -52,7 +51,7 @@ function Result({ ok, when, children }) {
 
 /** After signing out with a tap: this visit, the season, and the leaderboard card. */
 async function SignedOut({ tap }) {
-  const [visit] = await recentSessions(tap.student_id, 1);
+  const visit = await lastFinishedVisit(tap.student_id);
   const standing = await seasonStanding(tap.student_id, visit);
   const note = standing ? rankNote(standing) : null;
   return (
@@ -72,7 +71,7 @@ async function SignedOut({ tap }) {
       </div>
       {note && (
         <div className="rank-card">
-          <StarBadge label={standing.rank} size={52} fill="var(--periwinkle)" />
+          <StarBadge label={standing.rank} size={52} color="var(--porcelain)" />
           <span>
             <strong>{note.title}</strong>
             <span className="sub">{note.detail}</span>
@@ -134,7 +133,7 @@ export default async function TapPage({ searchParams }) {
       <>
         <h1 className="tap-hello">Hi {tap.first_name}, you&apos;re in the lab.</h1>
         <StarDial since={open.time_in} />
-        <p className="tap-note" style={{ marginTop: 10, fontSize: 14 }}>Each point is an hour. In since {formatTime(open.time_in)}.</p>
+        <p className="tap-note" style={{ marginTop: 10, fontSize: 14 }}>Each tip of the star is 2 hours. In since {formatTime(open.time_in)}.</p>
         <TapSignOut action={tapSignOutAction} />
         <p className="tap-note">Not leaving yet? Close this page. The button works for {plural(minutesLeft(tap), "more minute")}.</p>
       </>

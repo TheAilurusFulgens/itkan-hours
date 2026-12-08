@@ -19,6 +19,10 @@
   --avatar-ink: #22348f;
   --periwinkle: #94b4f8;
   --mint: #8ef5cf;
+  /* The logo's own colours, for the star itself. */
+  --star-mint: #66ffcd;
+  --star-periwinkle: #8bb3fe;
+  --dial-track: rgba(148, 180, 248, 0.15);
   --mint-soft: #d4f7ea;
   --mint-ink: #0b5b40;
   --mint-dot: #12a877;
@@ -286,9 +290,10 @@ td.mono { font-family: var(--font-mono); font-size: 14px; white-space: nowrap; }
 .tap-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(148, 180, 248, 0.18); font-size: 13px; color: var(--muted-on-dark); }
 .tap-foot strong { color: var(--porcelain); }
 .tap-foot .btn-link { color: #c9d8ff; font-size: 13px; }
-.dial { position: relative; align-self: center; margin-top: 18px; width: 240px; height: 240px; }
+.dial { position: relative; align-self: center; margin-top: 18px; width: 264px; height: 264px; }
+.dial svg { display: block; width: 100%; height: 100%; }
 .dial-time { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
-.dial-time .t { font: 400 46px/1 var(--font-mono); letter-spacing: -0.04em; }
+.dial-time .t { font: 400 42px/1 var(--font-mono); letter-spacing: -0.04em; }
 .dial-time .u { font: 500 11px var(--font-mono); color: var(--muted-on-dark); letter-spacing: 0.06em; }
 .clean-check { margin-top: 22px; display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 16px; background: rgba(148, 180, 248, 0.08); box-shadow: inset 0 0 0 2px rgba(148, 180, 248, 0.3); cursor: pointer; transition: box-shadow 0.15s, background 0.15s; }
 .clean-check:has(input:checked) { background: rgba(142, 245, 207, 0.1); box-shadow: inset 0 0 0 2px var(--mint); }
