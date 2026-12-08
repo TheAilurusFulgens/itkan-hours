@@ -15,7 +15,8 @@ export default async function TapPage({ searchParams }) {
   const store = await cookies();
   const tap = error ? null : await getTap(store.get(TAP_COOKIE)?.value);
   const linked = await studentForDevice(store.get(DEVICE_COOKIE)?.value);
-  const verb = tap?.action === "out" ? "sign out" : "sign in";
+  // The lab's tag toggles, so before we know who's tapping it's "sign in or out".
+  const verb = tap?.action === "out" ? "sign out" : "sign in or out";
 
   let body;
   if (error) {
@@ -28,7 +29,7 @@ export default async function TapPage({ searchParams }) {
   } else if (forgot) {
     body = <div className="alert success" role="status">This phone is no longer linked to anyone. Tap a tag to link it to you.</div>;
   } else if (!tap) {
-    body = <p>Hold your phone near the <strong>Sign in</strong> or <strong>Sign out</strong> tag at the lab, then tap the notification that pops up.</p>;
+    body = <p>Hold your phone near the tag at the lab, then tap the notification that pops up. One tap signs you in; tap again when you leave to sign out.</p>;
   } else if (tap.status === "done") {
     const ok = tap.ok === 1;
     body = (
@@ -61,7 +62,7 @@ export default async function TapPage({ searchParams }) {
             />
           </div>
           <button className="btn primary" type="submit" style={{ minHeight: 52, fontSize: 18 }}>
-            {verb === "sign out" ? "Sign out" : "Sign in"}
+            {verb === "sign out" ? "Sign out" : "Continue"}
           </button>
         </ActionForm>
         <p className="muted small" style={{ margin: 0 }}>This tap works for {minutesLeft} more minute{minutesLeft === 1 ? "" : "s"}.</p>

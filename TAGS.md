@@ -1,8 +1,12 @@
-# NFC tags: setting up the sign-in and sign-out tags
+# NFC tag: setting up the lab's sign-in/out tag
 
-The lab has two **NTAG 424 DNA** tags: one signs students in, one signs them out. A
-student holds their phone near a tag, taps the notification, and they're done. The first
-time on a new phone they also type the last 4 digits of their phone number, once.
+The lab has one **NTAG 424 DNA** tag. A student holds their phone near it and taps the
+notification: if they're signed out it signs them in, and if they're signed in it signs
+them out. The first time on a new phone they also type the last 4 digits of their phone
+number, once.
+
+A second tap within 2 minutes of signing in doesn't sign you out (phones sometimes read
+a tag twice); the page says when a tap will sign you out instead.
 
 ## How it stays honest
 
@@ -20,25 +24,22 @@ time on a new phone they also type the last 4 digits of their phone number, once
 
 ## What you need
 
-- The two NTAG 424 DNA tags (plus a spare to practice on).
+- One NTAG 424 DNA tag (plus a spare to practice on).
 - A phone with **NFC TagWriter by NXP** (free; Android or iPhone). Android is the easiest
   for writing tags.
 
 ## Programming a tag
 
-Do the **Sign in** tag first, test it, then do the **Sign out** tag the same way.
-
 1. Open TagWriter → **Write tags** → **New dataset** → **Link** (URL).
 2. Type the URL exactly, with the zeros as placeholders (32 zeros, then 16 zeros):
 
-   Sign in tag:
    ```
    https://itkan-hours.netlify.app/tap/in?picc_data=00000000000000000000000000000000&cmac=0000000000000000
    ```
-   Sign out tag:
-   ```
-   https://itkan-hours.netlify.app/tap/out?picc_data=00000000000000000000000000000000&cmac=0000000000000000
-   ```
+   (`/tap/out` instead of `/tap/in` makes a tag that only signs out, if you ever want a
+   separate one.)
+   Leave the URI type on **Custom URL**, and make sure nothing (like `?uid=`) follows
+   the last zero.
 3. Turn on **Configure mirroring options** (on some versions it's called **SUN** or
    **SDM**), and set:
    - **Enable SDM mirroring**: on
@@ -46,13 +47,16 @@ Do the **Sign in** tag first, test it, then do the **Sign out** tag the same way
    - **Enable UID mirroring**: on
    - **Enable SDM read counter**: on
    - **Derivation key for CMAC calculation** (SDM file read key): **00**
+   - **SDM counter retrieval key**: **0F** (not used)
    - **PICC data offset**: the start of the 32 zeros after `picc_data=`
    - **SDM MAC input offset** and **SDM MAC offset**: both at the start of the 16 zeros
      after `cmac=`
 
-   TagWriter usually sets an offset when you put the cursor at that spot in the URL. The
-   site also accepts the MAC input offset set to the start of the `picc_data` zeros, so
-   either choice works.
+   Put the cursor between the `=` and the first `0`, then press that offset's Set
+   button. Offsets count from the start of the tag's memory, where the link starts at 7,
+   so with the URL above they must be exactly **56** (PICC) and **94** (both MAC). For a
+   `/tap/out` tag, one letter longer: 57 and 95. One off gives "missing" or
+   "malformed" errors.
 4. Tap **Write** and hold the tag against the top back of the phone until it says done.
 5. **Test it:** lock and unlock your phone, hold it near the tag, and tap the notification.
    - If the page asks for your code, it worked. You don't have to finish; just tap again
@@ -84,11 +88,12 @@ Never put the keys in the code or in a commit.
 
 ## Mounting
 
-- Put the tags where mentors can see them, ideally behind a plastic or laminated
-  "Tap to sign in" / "Tap to sign out" sign so they're hard to peel off or cover.
-- Not directly on metal (unless the tags are the "anti-metal" kind).
+- Put the tag where mentors can see it, ideally behind a plastic or laminated
+  "Tap to sign in / out" sign so it's hard to peel off or cover.
+- Not directly on metal (unless the tag is the "anti-metal" kind).
 - Tell students: the notification should always say **itkan-hours.netlify.app**. If it
   ever shows another site, someone has covered or swapped the tag.
+- **iPhone:** the reader is at the top edge of the back, not the middle.
 
 ## Phones
 

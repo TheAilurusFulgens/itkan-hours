@@ -1,4 +1,5 @@
-// The link written on the lab's NFC tags: /tap/in?picc_data=…&cmac=… and /tap/out?…
+// The link written on the lab's NFC tag: /tap/in?picc_data=…&cmac=… (toggles sign in/out).
+// /tap/out?… always signs out, for a second tag if the lab ever wants one.
 // Checks the tap, then sends the phone to /tap, which shows the result (or asks for the
 // student's code the first time). The tap's token goes in a cookie, never in the
 // address bar, so there's no link to forward.

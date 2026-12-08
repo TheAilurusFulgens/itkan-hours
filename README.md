@@ -17,7 +17,7 @@ sign-in, sign-out and leaderboard parts of Team 254's
 - **The leaderboard** ranks students by hours for the season, this month or this week.
 - **Mentors log in** with their full phone number and a password. Any mentor can add or
   remove students and other mentors.
-- **Students tap their phone on NFC tags** at the lab: one tag signs them in, the other signs them out. The first tap on a new phone asks for their 4-digit code once. Every tap's link works once only, and an unfinished tap expires after 10 minutes. Setup: [TAGS.md](TAGS.md).
+- **Students tap their phone on the NFC tag** at the lab: one tap signs them in, the next signs them out. The first tap on a new phone asks for their 4-digit code once. Every tap's link works once only, and an unfinished tap expires after 10 minutes. Setup: [TAGS.md](TAGS.md).
 - **Students sign in on the lab kiosk or their own phone.** The kiosk is a device a mentor approved. A phone only works when its location is within 150 m of the lab (`LAB_RADIUS_METERS`), so nobody can sign in from home.
 
 ## Run it on your computer

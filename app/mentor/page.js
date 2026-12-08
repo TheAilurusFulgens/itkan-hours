@@ -168,7 +168,7 @@ export default async function MentorDashboard() {
                   <thead>
                     <tr>
                       <th scope="col">When</th>
-                      <th scope="col">Tag</th>
+                      <th scope="col">Action</th>
                       <th scope="col">Student</th>
                       <th scope="col">What happened</th>
                     </tr>
@@ -177,7 +177,7 @@ export default async function MentorDashboard() {
                     {taps.map((t) => (
                       <tr key={t.id}>
                         <td className="muted" style={{ whiteSpace: "nowrap" }}>{formatDate(t.created_at)} {formatTime(t.created_at)}</td>
-                        <td>{t.action === "out" ? "Sign out" : "Sign in"}</td>
+                        <td>{t.status !== "done" ? <span className="muted">—</span> : t.action === "out" ? "Sign out" : "Sign in"}</td>
                         <td>{t.first_name ? `${t.first_name} ${t.last_name}` : <span className="muted">—</span>}</td>
                         <td className={t.status === "done" && t.ok ? "" : "muted"}>{TAP_STATUS[t.status]?.(t) ?? t.status}</td>
                       </tr>
@@ -247,7 +247,7 @@ export default async function MentorDashboard() {
             <div className="card">
               <h2 style={{ fontSize: 18 }}>Linked phones <span className="muted" style={{ fontWeight: 500 }}>· {phones.length}</span></h2>
               <p className="muted small" style={{ margin: 0 }}>
-                A phone is linked the first time a student taps a tag and types their code. After that, a tap signs them in or out.
+                A phone is linked the first time a student taps a tag and types their code. After that, one tap signs them in, and the next signs them out.
               </p>
               {phones.length > 0 && (
                 <ul className="stack small" style={{ listStyle: "none", padding: 0, gap: 6 }}>

@@ -56,7 +56,7 @@ export default async function KioskPage() {
           </ul>
         )}
         <p className="muted small" style={{ marginTop: "auto" }}>
-          Tap the Sign out tag when you leave (or a mentor signs you out). Anyone not signed out is signed out automatically overnight and
+          Tap the lab's tag when you leave (or a mentor signs you out). Anyone not signed out is signed out automatically overnight and
           flagged for review.
         </p>
       </aside>
