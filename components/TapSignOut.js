@@ -1,7 +1,7 @@
 "use client";
 
 // The Sign out button on the /tap page. It stays greyed out until the student checks
-// "I have cleaned my area" (the server checks the box too).
+// "I cleaned up my area" (the server checks the box too).
 
 import { useState } from "react";
 import ActionForm from "@/components/ActionForm";
@@ -13,8 +13,8 @@ export default function TapSignOut({ action }) {
       <label className="clean-check">
         <input type="checkbox" name="cleaned" value="yes" required checked={cleaned} onChange={(e) => setCleaned(e.target.checked)} />
         <span>
-          <strong>I have cleaned my area</strong>
-          <span className="muted small">Tools put away, bench cleared, trash thrown out.</span>
+          <strong>I cleaned up my area</strong>
+          <span className="sub">Tools away, bench clear, scraps in the bin.</span>
         </span>
       </label>
       <button className="btn signout" type="submit" disabled={!cleaned}>

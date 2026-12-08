@@ -235,7 +235,7 @@ export async function updateSessionAction(_prev, formData) {
   const mentor = await requireMentor();
   const sessionId = id(formData);
   const session = await queryOne(`SELECT * FROM lab_sessions WHERE id = ?`, [sessionId]);
-  if (!session) return { error: "Session not found." };
+  if (!session) return { error: "Visit not found." };
   const { timeIn, timeOut, error } = readTimes(formData);
   if (error) return { error };
   const changedOut = timeOut !== session.time_out;
@@ -253,11 +253,11 @@ export async function updateSessionAction(_prev, formData) {
       ]
     );
   } catch (err) {
-    if (isUniqueViolation(err)) return { error: "That student already has another open session." };
+    if (isUniqueViolation(err)) return { error: "That student is already signed in on another visit." };
     throw err;
   }
   refreshAll();
-  return { message: "Session saved." };
+  return { message: "Visit saved." };
 }
 
 export async function deleteSessionAction(formData) {

@@ -98,6 +98,7 @@ export default function Kiosk({ needsLocation = false }) {
   const [visibleResult, setVisibleResult] = useState(null);
   const [locating, setLocating] = useState(false);
   const [inApp, setInApp] = useState(false);
+  const [focused, setFocused] = useState(false);
   const inputRef = useRef(null);
   const router = useRouter();
 
@@ -106,6 +107,8 @@ export default function Kiosk({ needsLocation = false }) {
     // whatever is already in the box, or the Sign in button would stay grey.
     const typed = inputRef.current?.value?.replace(/\D/g, "").slice(0, 4);
     if (typed) setCode(typed);
+    // autoFocus can land before this script runs, so the focus event is missed.
+    if (document.activeElement === inputRef.current) setFocused(true);
     if (needsLocation) setInApp(detectBrowser().inApp);
   }, [needsLocation]);
 
@@ -156,16 +159,16 @@ export default function Kiosk({ needsLocation = false }) {
   }
 
   const busy = pending || locating;
+  // The box the next digit goes into, highlighted while the code field has focus.
+  const activeCell = focused && code.length < 4 ? code.length : -1;
 
   return (
-    <form action={formAction} onSubmit={handleSubmit} className="stack" style={{ gap: 20, flex: 1 }}>
+    <form action={formAction} onSubmit={handleSubmit} className="stack" style={{ gap: 24, flex: 1 }}>
       {inApp && <ErrorBox result={{ error: "Open this page in your browser", reason: "blocked" }} />}
 
-      <div className="stack" style={{ gap: 4 }}>
-        <label htmlFor="code" style={{ fontFamily: "var(--font-head)", fontSize: 30 }}>
-          Enter the last 4 digits of your phone number
-        </label>
-        <span className="muted" style={{ fontSize: 16 }}>
+      <div className="stack" style={{ gap: 10 }}>
+        <label htmlFor="code" className="kiosk-prompt">Type the last 4 digits of your phone number</label>
+        <span id="code-help" className="muted" style={{ fontSize: 16, maxWidth: 620 }}>
           {needsLocation
             ? "You can sign in from your phone while you're at the lab. We'll ask for your location to check. Tap the lab's tag when you leave to sign out."
             : "Sign in here, or tap your phone on the lab's tag. Tap it again when you leave to sign out."}
@@ -173,23 +176,31 @@ export default function Kiosk({ needsLocation = false }) {
       </div>
 
       <div className="kiosk-input-row">
-        <input
-          ref={inputRef}
-          id="code"
-          name="code"
-          className="kiosk-input"
-          inputMode="numeric"
-          autoComplete="off"
-          autoFocus
-          maxLength={4}
-          pattern="\d{4}"
-          placeholder="••••"
-          value={code}
-          onChange={(e) => {
-            setVisibleResult(null);
-            setCode(e.target.value.replace(/\D/g, "").slice(0, 4));
-          }}
-        />
+        <div className="code-cells">
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} aria-hidden="true" className={i === activeCell ? "active" : code[i] ? "filled" : undefined}>
+              {code[i] ?? ""}
+            </span>
+          ))}
+          <input
+            ref={inputRef}
+            id="code"
+            name="code"
+            inputMode="numeric"
+            autoComplete="off"
+            autoFocus
+            maxLength={4}
+            pattern="\d{4}"
+            aria-describedby="code-help"
+            value={code}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            onChange={(e) => {
+              setVisibleResult(null);
+              setCode(e.target.value.replace(/\D/g, "").slice(0, 4));
+            }}
+          />
+        </div>
         <button className="kiosk-submit" type="submit" disabled={busy || code.length !== 4}>
           {locating ? "Checking location…" : pending ? "Signing in…" : "Sign in"}
         </button>
@@ -198,7 +209,7 @@ export default function Kiosk({ needsLocation = false }) {
       <div aria-live="polite" style={{ minHeight: 56 }}>
         {visibleResult?.message && (
           <div className="toast alert success">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
             {visibleResult.message}
           </div>
         )}
@@ -210,11 +221,11 @@ export default function Kiosk({ needsLocation = false }) {
           <button
             key={key}
             type="button"
+            className={key === "clear" || key === "back" ? "plain" : undefined}
             onClick={() => press(key)}
-            aria-label={key === "clear" ? "Clear" : key === "back" ? "Delete last digit" : key}
-            style={key === "clear" ? { fontSize: 22 } : undefined}
+            aria-label={key === "back" ? "Delete last digit" : undefined}
           >
-            {key === "clear" ? "Clear" : key === "back" ? "⌫" : key}
+            {key === "clear" ? "Clear" : key === "back" ? BACKSPACE_ICON : key}
           </button>
         ))}
       </div>
@@ -222,7 +233,14 @@ export default function Kiosk({ needsLocation = false }) {
   );
 }
 
-/** A clock that ticks every 15 seconds in the team's time zone. */
+const BACKSPACE_ICON = (
+  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z" />
+    <path d="M12 9.5l5 5M17 9.5l-5 5" />
+  </svg>
+);
+
+/** A clock that ticks every 15 seconds in the team's time zone: "6:42" and a smaller "PM". */
 export function KioskClock({ timeZone, initial }) {
   const [now, setNow] = useState(initial);
   useEffect(() => {
@@ -232,5 +250,11 @@ export function KioskClock({ timeZone, initial }) {
     const t = setInterval(tick, 15000);
     return () => clearInterval(t);
   }, [timeZone]);
-  return <span className="kiosk-clock">{now}</span>;
+  const [time, ampm] = now.split(/\s+/);
+  return (
+    <div className="kiosk-clock">
+      <span className="time">{time}</span>
+      {ampm && <span className="ampm">{ampm}</span>}
+    </div>
+  );
 }

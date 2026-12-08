@@ -9,7 +9,7 @@ import { queryOne } from "@/lib/db";
 import { formatDate, toLocalInput } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Edit session · ITKAN Hours" };
+export const metadata = { title: "Edit visit · ITKAN Hours" };
 
 export default async function EditSessionPage({ params }) {
   await requireMentor();
@@ -28,7 +28,7 @@ export default async function EditSessionPage({ params }) {
       <Nav />
       <main className="page narrow">
         <Link href={`/students/${s.student_id}`}>← {s.first_name} {s.last_name}</Link>
-        <h1>Edit session · {formatDate(s.time_in)}</h1>
+        <h1>Edit visit · {formatDate(s.time_in)}</h1>
         {s.signout_method === "auto" && (
           <div className="alert warn">This student wasn't signed out, so the system signed them out automatically. Fix the sign-out time if you know it.</div>
         )}
@@ -58,7 +58,7 @@ export default async function EditSessionPage({ params }) {
         </div>
         <form action={deleteSessionAction}>
           <input type="hidden" name="id" value={s.id} />
-          <ConfirmButton message="Delete this session? This can't be undone." className="btn danger small">Delete session</ConfirmButton>
+          <ConfirmButton message="Delete this visit? This can't be undone." className="btn danger small">Delete visit</ConfirmButton>
         </form>
       </main>
     </>

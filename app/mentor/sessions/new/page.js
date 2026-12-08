@@ -5,7 +5,7 @@ import { requireMentor } from "@/lib/auth";
 import { query } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Add session · ITKAN Hours" };
+export const metadata = { title: "Add visit · ITKAN Hours" };
 
 export default async function NewSessionPage({ searchParams }) {
   await requireMentor();
@@ -17,7 +17,7 @@ export default async function NewSessionPage({ searchParams }) {
       <Nav current="mentor" />
       <main className="page narrow">
         <div className="stack" style={{ gap: 4 }}>
-          <h1>Add a lab session</h1>
+          <h1>Add a lab visit</h1>
           <p className="muted" style={{ margin: 0 }}>For when a student forgot to sign in. Leave sign-out empty if they're still here.</p>
         </div>
         <div className="card">
@@ -45,7 +45,7 @@ export default async function NewSessionPage({ searchParams }) {
               <label htmlFor="notes">Notes</label>
               <textarea id="notes" name="notes" rows={2} placeholder="e.g. Forgot to sign in, confirmed by Mr. Hassan" />
             </div>
-            <div><button className="btn primary" type="submit">Add session</button></div>
+            <div><button className="btn primary" type="submit">Add visit</button></div>
           </ActionForm>
         </div>
       </main>
