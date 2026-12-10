@@ -4,6 +4,7 @@ import { deleteSessionAction, updateSessionAction } from "@/app/actions/mentor";
 import ActionForm from "@/components/ActionForm";
 import ConfirmButton from "@/components/ConfirmButton";
 import Nav from "@/components/Nav";
+import VisitTimes from "@/components/VisitTimes";
 import { requireMentor } from "@/lib/auth";
 import { queryOne } from "@/lib/db";
 import { formatDate, toLocalInput } from "@/lib/time";
@@ -35,16 +36,7 @@ export default async function EditSessionPage({ params }) {
         <div className="card">
           <ActionForm action={updateSessionAction}>
             <input type="hidden" name="id" value={s.id} />
-            <div className="form-grid">
-              <div className="field">
-                <label htmlFor="time_in">Signed in</label>
-                <input id="time_in" name="time_in" type="datetime-local" defaultValue={toLocalInput(s.time_in)} required />
-              </div>
-              <div className="field">
-                <label htmlFor="time_out">Signed out <span className="hint">(empty = still in lab)</span></label>
-                <input id="time_out" name="time_out" type="datetime-local" defaultValue={toLocalInput(s.time_out)} />
-              </div>
-            </div>
+            <VisitTimes defaultIn={toLocalInput(s.time_in)} defaultOut={toLocalInput(s.time_out)} today={toLocalInput(Date.now()).slice(0, 10)} />
             <div className="field">
               <label htmlFor="notes">Notes</label>
               <textarea id="notes" name="notes" rows={3} defaultValue={s.notes ?? ""} />

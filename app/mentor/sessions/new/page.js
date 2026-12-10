@@ -1,8 +1,10 @@
 import { addSessionAction } from "@/app/actions/mentor";
 import ActionForm from "@/components/ActionForm";
 import Nav from "@/components/Nav";
+import VisitTimes from "@/components/VisitTimes";
 import { requireMentor } from "@/lib/auth";
 import { query } from "@/lib/db";
+import { toLocalInput } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Add visit · ITKAN Hours" };
@@ -18,7 +20,7 @@ export default async function NewSessionPage({ searchParams }) {
       <main className="page narrow">
         <div className="stack" style={{ gap: 4 }}>
           <h1>Add a lab visit</h1>
-          <p className="muted" style={{ margin: 0 }}>For when a student forgot to sign in. Leave sign-out empty if they're still here.</p>
+          <p className="muted" style={{ margin: 0 }}>For when a student forgot to sign in. The sign-out date matches the sign-in date unless you change it.</p>
         </div>
         <div className="card">
           <ActionForm action={addSessionAction}>
@@ -31,16 +33,7 @@ export default async function NewSessionPage({ searchParams }) {
                 ))}
               </select>
             </div>
-            <div className="form-grid">
-              <div className="field">
-                <label htmlFor="time_in">Signed in</label>
-                <input id="time_in" name="time_in" type="datetime-local" required />
-              </div>
-              <div className="field">
-                <label htmlFor="time_out">Signed out</label>
-                <input id="time_out" name="time_out" type="datetime-local" />
-              </div>
-            </div>
+            <VisitTimes today={toLocalInput(Date.now()).slice(0, 10)} />
             <div className="field">
               <label htmlFor="notes">Notes</label>
               <textarea id="notes" name="notes" rows={2} placeholder="e.g. Forgot to sign in, confirmed by Mr. Hassan" />
