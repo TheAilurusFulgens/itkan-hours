@@ -21,5 +21,8 @@ export default async function autoSignout() {
   return new Response(body, { status: res.status });
 }
 
-// 07:00 UTC = 1 AM Central (winter) / 2 AM Central (summer). Cron times are always UTC.
-export const config = { schedule: "0 7 * * *" };
+// 10:00 UTC = 4 AM Central (winter) / 5 AM Central (summer). Cron times are always UTC.
+// Late on purpose: if this runs while students are still at the lab, it signs them out and
+// their tap on the way home signs them back in. Forgotten visits are still only counted
+// until 1 AM (lib/autoSignout.js).
+export const config = { schedule: "0 10 * * *" };
