@@ -11,3 +11,4 @@ out/
 .DS_Store
 .netlify
 telnyx_backup.txt
+export_data/
