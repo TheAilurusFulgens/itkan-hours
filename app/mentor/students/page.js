@@ -43,7 +43,7 @@ function StudentFields({ student }) {
 
 export default async function StudentsPage() {
   await requireMentor();
-  const students = await query(`SELECT * FROM students ORDER BY active DESC, last_name, first_name`);
+  const students = await query(`SELECT * FROM students ORDER BY active DESC, first_name, last_name`);
   const active = students.filter((s) => s.active);
   const removed = students.filter((s) => !s.active);
 

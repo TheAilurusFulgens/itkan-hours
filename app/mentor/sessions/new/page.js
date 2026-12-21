@@ -12,7 +12,7 @@ export const metadata = { title: "Add visit · ITKAN Hours" };
 export default async function NewSessionPage({ searchParams }) {
   await requireMentor();
   const preselected = String((await searchParams).student ?? "");
-  const students = await query(`SELECT id, first_name, last_name FROM students WHERE active = 1 ORDER BY last_name, first_name`);
+  const students = await query(`SELECT id, first_name, last_name FROM students WHERE active = 1 ORDER BY first_name, last_name`);
 
   return (
     <>
