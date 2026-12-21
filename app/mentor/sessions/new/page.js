@@ -29,7 +29,7 @@ export default async function NewSessionPage({ searchParams }) {
               <select id="student_id" name="student_id" defaultValue={preselected} required>
                 <option value="" disabled>Choose a student</option>
                 {students.map((s) => (
-                  <option key={s.id} value={s.id}>{s.last_name}, {s.first_name}</option>
+                  <option key={s.id} value={s.id}>{s.first_name} {s.last_name}</option>
                 ))}
               </select>
             </div>
