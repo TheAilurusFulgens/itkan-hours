@@ -1,13 +1,16 @@
 // Lab sign-in: students type the last 4 digits of their phone number. Works on the
 // mentor-approved kiosk, or on a student's own phone when it's at the lab.
 
+import { cookies } from "next/headers";
 import Link from "next/link";
 import Kiosk, { KioskClock } from "@/components/Kiosk";
 import { LogoTile } from "@/components/Nav";
 import { StarWatermark } from "@/components/Star";
+import { getMentor } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { getKioskDevice } from "@/lib/kiosk";
 import { openSessions } from "@/lib/labSessions";
+import { DEVICE_COOKIE, studentForDevice } from "@/lib/nfc";
 import { formatLongDate, formatTime } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +23,10 @@ function soFar(ms) {
 
 export default async function KioskPage() {
   const device = await getKioskDevice();
-  const open = await openSessions();
+  const mentor = await getMentor();
+  // Names show only to a logged-in mentor or to a student whose phone is linked to a tag.
+  const canSeeNames = Boolean(mentor) || Boolean(await studentForDevice((await cookies()).get(DEVICE_COOKIE)?.value));
+  const open = canSeeNames ? await openSessions() : [];
   const now = Date.now();
 
   return (
@@ -47,6 +53,17 @@ export default async function KioskPage() {
         <KioskClock timeZone={config.timeZone} initial={formatTime(now)} />
         <span style={{ marginTop: 10, fontSize: 17, color: "var(--muted-on-dark)" }}>{formatLongDate()}</span>
 
+        {!canSeeNames ? (
+          <>
+            <div className="in-lab-head">
+              <h2 style={{ fontSize: 19 }}>Students Working</h2>
+            </div>
+            <p style={{ color: "var(--muted-on-dark)", fontSize: 16, marginTop: 24 }}>
+              Names are shown to students and mentors at the lab
+            </p>
+          </>
+        ) : (
+          <>
         <div className="in-lab-head">
           <h2 style={{ fontSize: 19 }}>In the lab now</h2>
           <span className="live-count">{open.length} here</span>
@@ -58,7 +75,7 @@ export default async function KioskPage() {
             {open.map((s) => (
               <li key={s.id}>
                 <span className="avatar" aria-hidden="true">{s.first_name[0]}{s.last_name[0]}</span>
-                <span className="name">{s.first_name} {s.last_name[0]}.</span>
+                <span className="name">{mentor ? `${s.first_name} ${s.last_name}` : `${s.first_name} ${s.last_name[0]}.`}</span>
                 <span className="since">in {formatTime(s.time_in)}</span>
                 <span className="so-far" aria-label={`here for ${soFar(now - s.time_in).replace(":", " hours ")} minutes`}>
                   {soFar(now - s.time_in)}
@@ -66,6 +83,13 @@ export default async function KioskPage() {
               </li>
             ))}
           </ul>
+        )}
+          {mentor && (
+            <span className="badge-mentor" style={{ marginTop: 14, alignSelf: "flex-start", fontSize: 13, fontWeight: 700, padding: "4px 9px", borderRadius: 999, background: "rgba(142, 245, 207, 0.15)", color: "var(--mint)" }}>
+              Mentor View
+            </span>
+          )}
+          </>
         )}
 
         <div className="tag-hint">
